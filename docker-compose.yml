@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: aula-cicd-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cadastro_clientes
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app_dev_password
+      MYSQL_ROOT_PASSWORD: root_dev_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot_dev_password"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    container_name: aula-cicd-api
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: cadastro_clientes
+      DB_USER: app
+      DB_PASSWORD: app_dev_password
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  mysql_data:
