@@ -17,6 +17,7 @@ export const criarAplicacao = (repositorio: ClienteRepository): FastifyPluginAsy
       return reply.code(503).send({ status: "error", database: "unavailable" });
     }
   });
+  
   app.get("/sobre", async () =>{ 
     return {
       aplicacao: "Cadastro de Clientes",
@@ -24,7 +25,7 @@ export const criarAplicacao = (repositorio: ClienteRepository): FastifyPluginAsy
       versao: "1.0.1“
     };  
   });
-  
+
   app.get("/clientes", async () => repositorio.listar());
 
   app.get<{ Params: { id: string } }>("/clientes/:id", async (request, reply) => {
