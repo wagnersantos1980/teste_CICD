@@ -17,6 +17,14 @@ export const criarAplicacao = (repositorio: ClienteRepository): FastifyPluginAsy
       return reply.code(503).send({ status: "error", database: "unavailable" });
     }
   });
+  
+  app.get("/sobre", async () =>{ 
+    return {
+      aplicacao: "Cadastro de Clientes",
+      disciplina: "Integracao e Entrega Continua",
+      versao: "1.0.1“
+    };  
+  });
 
   app.get("/clientes", async () => repositorio.listar());
 
